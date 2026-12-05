@@ -37,7 +37,31 @@ jobs:
           REMOTE_USER: ${{ secrets.SERVER_USER }}
           TARGET: "/opt/1panel/www/sites/luoqi2112.com/index"
           SOURCE: "./"
-          # 不上传仓库元数据和工作流配置
-          EXCLUDE: ".git/, .github/, .gitignore, .asset-version"
+          # /debate 是独立发布的站点入口软链接，规则末尾不能加斜杠。
+          EXCLUDE: ".git/, .github/, .gitignore, .asset-version, /debate"
           # 压缩、递归，并删除服务器上不再存在于仓库中的文件
           ARGS: "-avzr --delete"
+
+      - name: 验证主站与辩论队公网入口
+        shell: bash
+        run: |
+          set -euo pipefail
+          body="$RUNNER_TEMP/site-check.html"
+          check_page() {
+            local url="https://luoqi2112.com$1" title="${2:-}" status
+            echo "检查 $url"
+            status=$(curl --silent --show-error --fail --retry 2 --retry-all-errors \
+              --connect-timeout 10 --max-time 25 --output "$body" --write-out '%{http_code}' "$url")
+            if [[ "$status" != 200 ]]; then
+              echo "::error::$url 返回 HTTP $status"
+              return 1
+            fi
+            if [[ -n "$title" ]] && ! grep -Fq "<title>$title</title>" "$body"; then
+              echo "::error::$url 缺少预期页面标题 $title"
+              return 1
+            fi
+            echo "$url 验证通过（HTTP $status）"
+          }
+          check_page /
+          check_page /debate/ '首页 · 澳联大辩论队 | ALD Debate'
+          check_page /debate/teams.html '历届队伍 · 澳联大辩论队 | ALD Debate'
