@@ -36,7 +36,8 @@ export function matchesQuery(photo, terms) {
           );
         return photo.light === value;
       default:
-        return [photo.caption, photo.place, photo.province, photo.storyTitle, photo.id].some((v) =>
+        return [photo.caption, photo.place, photo.province, photo.storyTitle, photo.id, photo.camera, photo.film?.stock,
+          photo.film?.process, ...(photo.tags || [])].some((v) =>
           includes(v, value)
         );
     }

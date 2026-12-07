@@ -1,15 +1,15 @@
-import { applyFooterHomeText, applySiteMeta, renderAccountsTop, renderBookmarksTop, renderProfileCard, renderTodoTop, setPanelVisible, showError } from './render.js?v=20261122-story-gb-roads';
-import { WallpaperRotator } from './wallpaper.js?v=20261122-story-gb-roads';
-import { readJson, upsertRecent, writeJson } from './storage.js?v=20261122-story-gb-roads';
-import { createDrawer } from './drawer.js?v=20261122-story-gb-roads';
-import { normalizeBookmarks, trackBookmarkClick } from './bookmarks.js?v=20261122-story-gb-roads';
-import { addTodo, clearDone, loadTodos, removeTodo, saveTodos, splitTodos, toggleDone } from './todo.js?v=20261122-story-gb-roads';
-import { initCommandPalette } from './commandPalette.js?v=20261122-story-gb-roads';
-import { initHomeMoments } from './homeMoments.js?v=20261122-story-gb-roads';
-import { initNowBar } from './nowBar.js?v=20261122-story-gb-roads';
-import { initDesktopMode } from './desktop.js?v=20261122-story-gb-roads';
-import { initWeather } from './weather.js?v=20261122-story-gb-roads';
-import { initMusic } from './music.js?v=20261122-story-gb-roads';
+import { applyFooterHomeText, applySiteMeta, renderAccountsTop, renderBookmarksTop, renderProfileCard, renderTodoTop, setPanelVisible, showError } from './render.js?v=20261206-fm3a-monograph';
+import { WallpaperRotator } from './wallpaper.js?v=20261206-fm3a-monograph';
+import { readJson, upsertRecent, writeJson } from './storage.js?v=20261206-fm3a-monograph';
+import { createDrawer } from './drawer.js?v=20261206-fm3a-monograph';
+import { normalizeBookmarks, trackBookmarkClick } from './bookmarks.js?v=20261206-fm3a-monograph';
+import { addTodo, clearDone, loadTodos, removeTodo, saveTodos, splitTodos, toggleDone } from './todo.js?v=20261206-fm3a-monograph';
+import { initCommandPalette } from './commandPalette.js?v=20261206-fm3a-monograph';
+import { initHomeMoments } from './homeMoments.js?v=20261206-fm3a-monograph';
+import { initNowBar } from './nowBar.js?v=20261206-fm3a-monograph';
+import { initDesktopMode } from './desktop.js?v=20261206-fm3a-monograph';
+import { initWeather } from './weather.js?v=20261206-fm3a-monograph';
+import { initMusic } from './music.js?v=20261206-fm3a-monograph';
 
 async function fetchConfig() {
   const url = './data/config.json';

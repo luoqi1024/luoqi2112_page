@@ -1,12 +1,12 @@
-import { assetUrl, normalizePhotoData } from './photos-data.js?v=20261122-story-gb-roads';
-import { initPhotoAtlas } from './photos-atlas.js?v=20261122-story-gb-roads';
-import { renderCurrentLight } from './photos-light.js?v=20261122-story-gb-roads';
-import { initViewfinder, initFilm } from './photos-viewfinder.js?v=20261122-story-gb-roads';
-import { initLighttable } from './photos-lighttable.js?v=20261122-story-gb-roads';
-import { initDarkroom } from './photos-darkroom.js?v=20261122-story-gb-roads';
-import { initSearch } from './photos-search.js?v=20261122-story-gb-roads';
-import { byId, button, element, pad, thumbnail, reduced, deferSections } from './photos-ui.js?v=20261122-story-gb-roads';
-import { averageColor, rgb } from './photos-color.js?v=20261122-story-gb-roads';
+import { assetUrl, normalizePhotoData } from './photos-data.js?v=20261206-fm3a-monograph';
+import { initPhotoAtlas } from './photos-atlas.js?v=20261206-fm3a-monograph';
+import { renderCurrentLight } from './photos-light.js?v=20261206-fm3a-monograph';
+import { initViewfinder, initFilm } from './photos-viewfinder.js?v=20261206-fm3a-monograph';
+import { initLighttable } from './photos-lighttable.js?v=20261206-fm3a-monograph';
+import { initDarkroom } from './photos-darkroom.js?v=20261206-fm3a-monograph';
+import { initSearch } from './photos-search.js?v=20261206-fm3a-monograph';
+import { byId, button, element, pad, thumbnail, reduced, deferSections } from './photos-ui.js?v=20261206-fm3a-monograph';
+import { averageColor, rgb } from './photos-color.js?v=20261206-fm3a-monograph';
 
 function initSectionNav() {
   const nav = document.querySelector('.photoNav'),
@@ -123,46 +123,47 @@ function renderRolls(stories, photos, regions) {
       const places = regions.filter((r) => story.regions?.includes(r.id)).map((r) => r.name);
       return { story, frames, first, last, year, code, cover, places };
     })
-    .sort((a, b) => (b.last || '').localeCompare(a.last || ''));
-  byId('storiesEyebrow').textContent = 'Rolls · ' + pad(rolls.length) + (rolls.length === 1 ? ' journey' : ' journeys');
+    .sort((a, b) => Number(!!b.story.origin) - Number(!!a.story.origin) || (b.last || '').localeCompare(a.last || ''));
+  byId('storiesEyebrow').textContent = 'Rolls · ' + pad(rolls.length) + (rolls.length === 1 ? ' issue' : ' issues');
   const grid = byId('storyGrid');
-  const featured = rolls.slice(0, 3);
+  const featured = rolls.slice(0, 4);
   grid.dataset.count = String(featured.length);
   for (const roll of featured) {
     const { story, frames, first, last, code, cover, places } = roll;
-    const card = rollLink('rollCard', roll),
+    const card = rollLink(story.origin ? 'rollCard rollCard--origin' : 'rollCard', roll),
       can = element('div', 'rollCan'),
       label = element('div', 'canLabel');
     const name = story.name.replace(/^\d{4}\s*/, '');
     label.append(
-      element('small', '', 'ROLL ' + code),
-      element('b', '', name),
-      element('em', '', frames.length + ' EXP')
+      element('small', '', story.origin ? '35MM' : 'ROLL ' + code),
+      element('b', '', story.origin ? '尼康胶片' : name),
+      element('em', '', story.origin ? 'FM3A' : frames.length + ' EXP')
     );
     can.append(label);
     const reel = element('div', 'rollReel'),
       art = element('div', 'rollArt');
-    const shots = [
+    const shots = story.origin ? [1,5,11,18].map(n => frames.find(p => p.frame === n)).filter(Boolean) : [
       ...new Set([cover, ...[0.15, 0.5, 0.85].map((f) => frames[Math.floor(frames.length * f)])])
     ].filter(Boolean);
     shots.forEach((p) => {
       const cell = element('div');
       cell.append(
         thumbnail(p, 'stories'),
-        element('small', '', '▸ ' + p.frame + '　' + p.frame + 'A　LUOQI 2112')
+        element('small', '', p.film ? p.film.frameCode + ' · ' + (story.filmRolls?.find(r => r.id === p.film.rollId)?.edgeCode || p.film.stock) : '▸ ' + p.frame + '　' + p.frame + 'A　LUOQI 2112')
       );
       reel.append(cell);
     });
     art.append(reel, can);
+    if (story.origin) art.append(element('span','rollOriginBadge','Issue 00 · Origin'));
     const meta = element('div', 'rollCaption');
     meta.append(
-      element('small', '', [first, last?.slice(5)].filter(Boolean).join(' — ') + '　' + places.join(' · ')),
-      element('b', '', '阅读故事 ↗')
+      element('small', '', !places.length ? story.shelfMeta || story.meta : [first, last?.slice(5)].filter(Boolean).join(' — ') + '　' + places.join(' · ')),
+      element('b', '', story.origin ? '进入序卷 ↗' : '阅读故事 ↗')
     );
     card.append(art, meta);
     grid.append(card);
   }
-  renderCabinet(rolls.slice(3));
+  renderCabinet(rolls.slice(4));
 }
 async function main() {
   const configUrl = '../data/config.json';

@@ -1,4 +1,4 @@
-import { responsivePhotoUrl } from './photos-data.js?v=20261122-story-gb-roads';
+import { responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
 
 export const byId = (id) => document.getElementById(id);
 export const pad = (n) => String(n).padStart(2, '0');

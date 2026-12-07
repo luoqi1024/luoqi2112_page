@@ -1,4 +1,4 @@
-import { lightAt, sunTimes } from './photos-light.js?v=20261122-story-gb-roads';
+import { lightAt, sunTimes } from './photos-light.js?v=20261206-fm3a-monograph';
 
 function photoId(src) {
   const file =
@@ -34,6 +34,7 @@ export function setResponsivePhoto(
 
 function albumKind(album) {
   const text = `${album?.title || ''} ${(album?.items || []).flatMap((item) => item?.tags || []).join(' ')}`;
+  if (/胶片|35mm/i.test(text)) return 'film';
   if (text.includes('航拍') || text.includes('无人机')) return 'aerial';
   if (text.includes('相机') || text.includes('摄影')) return 'camera';
   return `album-${String(album?.year || 'other')}`;
@@ -85,13 +86,13 @@ export function normalizePhotoData(config) {
         storyId: item.storyId || album.storyId || '',
         storyTitle: item.storyTitle || album.storyTitle || album.title || 'Photography'
       };
-      const { region, place } = atlasPlaceForPhoto(photo, regions);
+      const { region, place } = photo.kind === 'film' ? {} : atlasPlaceForPhoto(photo, regions);
       photo.atlasRegionId = region?.id;
       photo.atlasRegionName = region?.name;
       photo.atlasPlace = place?.name;
       // Keep displayed coordinates distinct from the regional fallback used for light estimates.
       photo.coordinates = place?.coordinates;
-      photo.lightEstimate = place ? '' : '光线按' + (region?.places?.[0]?.name || fallback.name || '北京') + '估算';
+      photo.lightEstimate = !photo.exif.datetime || place ? '' : '光线按' + (region?.places?.[0]?.name || fallback.name || '北京') + '估算';
       const [lon, lat] = photo.coordinates ||
         region?.places?.[0]?.coordinates || [fallback.longitude, fallback.latitude];
       photo.roll =

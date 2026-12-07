@@ -1,5 +1,5 @@
-import { sunTimes, lightAt } from './photos-light.js?v=20261122-story-gb-roads';
-import { element, pad, photoButton } from './photos-ui.js?v=20261122-story-gb-roads';
+import { sunTimes, lightAt } from './photos-light.js?v=20261206-fm3a-monograph';
+import { button, element, pad, photoButton } from './photos-ui.js?v=20261206-fm3a-monograph';
 
 const colors = { night: '#2a3449', blue: '#587cb0', golden: '#ef9b53', day: '#8f8980' };
 const labels = { night: '夜', blue: '蓝调时刻', golden: '黄金时刻', day: '白天' };
@@ -14,7 +14,7 @@ function svg(tag, attrs) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   return node;
 }
-export function renderDial(root, photos, site, open, state) {
+export function renderDial(root, photos, site, open, state, showContact) {
   const panel = element('div', 'lightDial'),
     face = element('div', 'dialFace'),
     matches = element('div', 'dialMatches');
@@ -98,7 +98,13 @@ export function renderDial(root, photos, site, open, state) {
   }
   panel.append(face, matches);
   root.append(heading, panel, legend);
-  if (unknown.length) {
+  const filmOnly = photos.length > 0 && photos.every(p => p.film && !p.exif?.datetime);
+  if (filmOnly) {
+    matches.classList.add('dialFilmNote');
+    count.hidden = true;
+    matches.append(element('p','','35mm 胶片没有电子时间戳，不按日照时段归类。'),
+      button('在「印样」中查看这 ' + photos.length + ' 帧胶片 →',showContact));
+  } else if (unknown.length) {
     const more = element('details');
     more.append(
       element('summary', '', '时刻未记录 · ' + unknown.length + ' 张'),
@@ -121,6 +127,7 @@ export function renderDial(root, photos, site, open, state) {
     hand.setAttribute('y2', y);
     face.setAttribute('aria-valuenow', m);
     face.setAttribute('aria-valuetext', clock.textContent + ' ' + labels[key]);
+    if (filmOnly) return;
     matches.replaceChildren(...subset.map((p) => photoButton(p, open, 'gallery')));
     if (!subset.length) matches.append(element('p', 'emptyNote', '这段光里还没有照片。'));
   }

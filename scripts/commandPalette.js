@@ -1,6 +1,6 @@
-import { flattenCategories, trackBookmarkClick } from './bookmarks.js?v=20261122-story-gb-roads';
-import { highlightHtml, performSiteSearch } from './siteSearch.js?v=20261122-story-gb-roads';
-import { readJson } from './storage.js?v=20261122-story-gb-roads';
+import { flattenCategories, trackBookmarkClick } from './bookmarks.js?v=20261206-fm3a-monograph';
+import { highlightHtml, performSiteSearch } from './siteSearch.js?v=20261206-fm3a-monograph';
+import { readJson } from './storage.js?v=20261206-fm3a-monograph';
 
 function score(title, detail, query) {
   if (!query) return 1;

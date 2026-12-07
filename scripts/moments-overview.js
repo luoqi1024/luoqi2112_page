@@ -1,4 +1,4 @@
-import { bindRandomVisit, entryCover, isRealEntry } from "./moments-shared.js?v=20261122-story-gb-roads";
+import { bindRandomVisit, entryCover, isRealEntry } from "./moments-shared.js?v=20261206-fm3a-monograph";
 
 const collections = [
   ["cinema", "film", "Cinema"], ["reading", "book", "Reading"], ["poetry", "poem", "Poetry"],

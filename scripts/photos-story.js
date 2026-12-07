@@ -1,6 +1,6 @@
-import { createSvgElement, createAtlasProjection, atlasGeometryPath } from './photos-atlas.js?v=20261122-story-gb-roads';
-import { normalizePhotoData, responsivePhotoUrl } from './photos-data.js?v=20261122-story-gb-roads';
-import { element, button, pad, reduced } from './photos-ui.js?v=20261122-story-gb-roads';
+import { createSvgElement, createAtlasProjection, atlasGeometryPath } from './photos-atlas.js?v=20261206-fm3a-monograph';
+import { normalizePhotoData, responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
+import { element, button, pad, reduced } from './photos-ui.js?v=20261206-fm3a-monograph';
 
 const siteRoot = new URL('../', import.meta.url);
 const siteUrl = (path) => new URL(path, siteRoot).href;
@@ -71,6 +71,7 @@ function archiveImage(src, alt, eager = false) {
 
 function exifLine(photo) {
   const e = photo.exif || {};
+  if (photo.film) return [e.body,e.lens,photo.film.stock,photo.film.process,e.iso && 'ISO ' + e.iso].filter(Boolean).join(' · ');
   const time = (e.datetime || '').replaceAll('-', '.').replace('T', ' ');
   return [e.body, e.lens, e.focal, e.aperture, e.shutter && e.shutter.replace(/s?$/, 's'),
     e.iso && 'ISO ' + e.iso, time].filter(Boolean).join(' · ');
@@ -89,16 +90,20 @@ function collectFrames(photos, story) {
     const title = figure.querySelector('.lifeCaption__title')?.textContent.trim() || '';
     frames.push({ figure, img, photo, note, title, chapter: figure.closest(chapterSelector) });
   }
+  if (story.plateMode === 'monograph') {
+    for (const frame of frames) frame.code = frame.photo.film.frameCode;
+    return frames.sort((a, b) => a.photo.frame - b.photo.frame);
+  }
   const lead = frames.find(f => f.figure.hasAttribute('data-quintessence')) ||
     frames.find(f => f.photo.rawSrc === story.cover) || frames.find(f => f.photo.featured);
   const roll = story.issue.match(/\d+$/)?.[0] || '';
   frames.forEach((frame, index) => {
-    frame.main = frame === lead;
-    frame.code = (frame.main ? '#25' : pad(index + 1) + 'A') + ' · ROLL ' + roll;
+    frame.main = frame === lead && !frame.photo.film;
+    frame.code = frame.photo.film?.frameCode || (frame.main ? '#25' : pad(index + 1) + 'A') + ' · ROLL ' + roll;
     const camera = frame.photo.camera.replace(/^NIKON\b/, 'Nikon');
     const aerial = frame.photo.kind === 'aerial' || frame.photo.tags?.some(tag => /无人机|航拍/.test(tag));
     const meta = element('span', 'lifeCaption__meta',
-      ['▸ ' + frame.code, camera, aerial && '航拍'].filter(Boolean).join(' · '));
+      ['▸ ' + frame.code, camera, frame.photo.film?.stock, aerial && '航拍'].filter(Boolean).join(' · '));
     const head = frame.figure.querySelector('.lifeCaption__head');
     const timestamp = head?.querySelector('.lifeCaption__meta');
     if (timestamp) timestamp.replaceWith(meta);
@@ -221,7 +226,7 @@ function addEditorial(story, stories, lead) {
     jump.className = 'mottoJump';
     motto.append(jump);
   }
-  document.querySelector('.storyIntro__label').after(motto);
+  if (!story.origin) document.querySelector('.storyIntro__label').after(motto);
   const end = element('nav', 'storyColophon');
   end.setAttribute('aria-label', '继续阅读其他摄影期刊');
   end.append(element('h2', '', '继续阅读'));
@@ -949,7 +954,8 @@ function initRibbon(story, chapters, route, count) {
   menu.setAttribute('aria-label','跳转章节');
   const items = sections.map(section => {
     const chapterNo = chapters.indexOf(section) + 1;
-    const title = pad(chapterNo) + ' ' + (chapterNo ? section.dataset.navTitle || section.querySelector('h2').textContent : '路线航图');
+    const title = story.plateMode === 'monograph' ? section.dataset.navTitle :
+      pad(chapterNo) + ' ' + (chapterNo ? section.dataset.navTitle || section.querySelector('h2').textContent : '路线航图');
     const a = link(title,'#' + section.id);
     a.onclick = () => route?.selectChapter(section);
     links.append(a);
@@ -965,7 +971,7 @@ function initRibbon(story, chapters, route, count) {
   ribbon.append(links,menu,element('small','ribbonArchive','Negative archive · ' + count + ' frames'),progress);
   ribbon.hidden = true;
   document.body.append(ribbon);
-  const hero = document.querySelector('.storyHero');
+  const hero = document.querySelector('.storyHero, .fm3aOpening');
   let queued = false;
   function update() {
     queued = false;
@@ -1003,22 +1009,25 @@ async function init() {
   if (!story) return;
   const {photos} = normalizePhotoData(config);
   const frames = collectFrames(photos.filter(p=>p.storyId===story.id),story);
-  const chapters = [...document.querySelectorAll(chapterSelector)];
+  const monograph = story.plateMode === 'monograph';
+  const chapters = [...document.querySelectorAll(monograph ? '.fm3aRoom, .fm3aEnd' : chapterSelector)];
   initViewer(frames);
   addEditorial(story,stories,frames.find(f => f.main));
   let route;
-  try {
-    const [{features}, archive] = await Promise.all([
-      loadJson(mapUrl),
-      loadJson('data/story-routes.json').catch(() => null),
-    ]);
-    const drawing = routeDrawing(features,regions,story,photos,archive?.stories?.[story.id]);
-    if (drawing) route = initPlate(drawing,story,frames,chapters);
-  } catch (error) {
-    console.warn('本期路线航图未能加载',error);
+  if (!monograph) {
+    try {
+      const [{features}, archive] = await Promise.all([
+        loadJson(mapUrl),
+        loadJson('data/story-routes.json').catch(() => null),
+      ]);
+      const drawing = routeDrawing(features,regions,story,photos,archive?.stories?.[story.id]);
+      if (drawing) route = initPlate(drawing,story,frames,chapters);
+    } catch (error) {
+      console.warn('本期路线航图未能加载',error);
+    }
   }
   initRibbon(story,chapters,route,frames.length);
-  if (location.hash === '#storyRoutePlate') route?.plate.scrollIntoView({behavior:'instant'});
+  if (route && location.hash === '#' + route.plate.id) route.plate.scrollIntoView({behavior:'instant'});
 }
 
 init().catch(error => console.warn('期刊增强功能未能加载',error));

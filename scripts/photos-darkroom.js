@@ -1,5 +1,5 @@
-import { assetUrl, responsivePhotoUrl } from './photos-data.js?v=20261122-story-gb-roads';
-import { analyze, rgb } from './photos-color.js?v=20261122-story-gb-roads';
+import { assetUrl, responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
+import { analyze, rgb } from './photos-color.js?v=20261206-fm3a-monograph';
 import {
   byId,
   button,
@@ -10,7 +10,7 @@ import {
   save,
   saved,
   setQuery
-} from './photos-ui.js?v=20261122-story-gb-roads';
+} from './photos-ui.js?v=20261206-fm3a-monograph';
 
 const guides = ['关闭', '三分法', '黄金螺旋', '对角线'];
 function composition(mode) {
@@ -212,10 +212,12 @@ export function initDarkroom(photos, stories, { selectTone, openRelated }) {
       'ROLL ' + p.roll + ' · ' + p.storyTitle + ' / FRAME ' + num + ' OF ' + photos.length;
     byId('lightboxTitle').textContent = title;
     byId('sideTitle').textContent = title;
-    byId('sideFrame').textContent = 'FRAME ' + num + ' · ' + (e.datetime?.replace('T', ' ') || '时刻未记录');
+    byId('sideFrame').textContent = p.film ? ['FRAME ' + p.film.frameCode, p.film.stock, p.year].join(' · ') : 'FRAME ' + num + ' · ' + (e.datetime?.replace('T', ' ') || '时刻未记录');
     byId('sidePlace').textContent = [p.province || p.atlasRegionName, p.place || p.atlasPlace, coords(p), p.lightEstimate].filter(Boolean).join(' · ');
     byId('sideGear').textContent = [e.body, e.lens].filter(Boolean).join(' · ') || '—';
-    const values = [
+    const values = p.film ? [
+      ['FILM', p.film.stock], ['PROCESS', p.film.process], ['FORMAT', p.film.format], ['ISO', p.film.iso]
+    ] : [
       ['FOCAL', e.focal],
       ['APERTURE', e.aperture],
       ['SHUTTER', e.shutter && e.shutter + 's'],

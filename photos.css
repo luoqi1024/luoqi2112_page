@@ -715,7 +715,7 @@ kbd{font:10px var(--f-mono);border:1px solid #ffffff45;border-radius:3px;padding
 .stripFrame,.view-masonry button,.timeTrack button,.dialMatches button,.view-light details button,.roomSide #related button,#filmThumbs button{
   display:block;position:relative;padding:0;border:none;background:transparent;color:inherit;min-width:0;
 }
-.stripFrame img{width:100%;height:clamp(90px,10.5vw,170px);display:block;object-fit:cover}
+.stripFrame img{width:100%;height:clamp(104px,11.5vw,184px);display:block;object-fit:contain;background:#141311}
 .frameCode{display:block;text-align:left;font-size:9px;padding:2px 0}
 .stripFrame.featured::after{content:"";position:absolute;inset:-2px -1px 12px;border:3px solid var(--safe);border-radius:48% 52% 45% 55% / 55% 45% 55% 45%;transform:rotate(var(--tilt));pointer-events:none}
 #loupe{position:fixed;top:0;left:0;z-index:83;width:min(250px,62vw);aspect-ratio:1;pointer-events:none;border:7px solid #28282a;border-radius:50%;background-repeat:no-repeat;background-color:#171717;
@@ -728,7 +728,9 @@ kbd{font:10px var(--f-mono);border:1px solid #ffffff45;border-radius:3px;padding
 .timelineDay{display:grid;grid-template-columns:155px minmax(0,1fr);gap:15px;padding:12px 0;border-top:1px solid var(--line)}
 .timelineDay>b{padding-top:8px;line-height:1.7}
 .timeTrack,#related,#filmThumbs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
-.timeTrack img{height:105px;width:auto;display:block}
+.timelineDay>b small{display:block;color:var(--mute);font-weight:400}
+.timeTrack button{flex:none}
+.timeTrack img{height:112px;width:auto;max-width:none;display:block}
 #photoEmpty,.emptyNote{color:var(--mute);font-size:14px;padding:16px}
 .view-light{border:1px solid var(--line);border-radius:8px;padding:clamp(12px,3vw,45px);background:radial-gradient(ellipse at 40% 53%,color-mix(in srgb,var(--tint) 26%,#111),#111 68%);transition:--tint .6s}
 @property --tint{syntax:"<color>";inherits:true;initial-value:#2a3449}
@@ -885,3 +887,19 @@ main :is(button,select,[role=slider]){scroll-margin-block:calc(var(--nav-height)
   #heroNumbers b{animation:none}
   .photoAtlas__mapPanel,.photoAtlas__regionPanel,.photoAtlas__inset{transition:none}
 }
+.rollCard--origin:first-child{border-color:#bd924f;box-shadow:0 3px 18px #a6752a24}
+.rollCard--origin .canLabel{color:#241a0e}
+.rollOriginBadge{position:absolute;top:9px;right:10px;color:#e6bd76;font:600 10px/1.4 var(--f-mono);letter-spacing:.09em;text-transform:uppercase}
+.rollCard--origin .rollArt{--can-width:clamp(64px,20%,100px)}
+.rollCard--origin .rollCan{left:4%;width:var(--can-width)}
+.rollCard--origin .rollReel{left:calc(5% + var(--can-width));right:2%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;bottom:23%;gap:3px;padding-inline:4px;overflow:visible}
+.rollCard--origin .rollReel>div{min-width:0;grid-template-rows:minmax(0,1fr) auto}
+.rollCard--origin .rollReel img{width:100%;min-height:0}
+.rollCard--origin .rollReel small{white-space:normal;letter-spacing:0;font-size:8px;line-height:1.3}
+.rollCard.rollCard--origin .rollReel{transform:none}
+.dialMatches.dialFilmNote{display:block;max-height:none;color:var(--paper)}
+.dialFilmNote p{margin:0 0 12px;line-height:1.65}
+.dialMatches.dialFilmNote button{padding:7px 10px;border:1px solid var(--line);border-radius:3px;color:var(--paper);cursor:pointer}
+@media(min-width:1180px){.storyGrid[data-count="4"]{grid-template-columns:1.38fr repeat(3,minmax(0,1fr))}}
+@media(min-width:720px) and (max-width:1179px){.storyGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:719px){.storyGrid[data-count="4"]{grid-template-columns:1fr}}

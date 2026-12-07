@@ -9,11 +9,11 @@ import {
   save,
   saved,
   setQuery
-} from './photos-ui.js?v=20261122-story-gb-roads';
-import { averageColor, distance } from './photos-color.js?v=20261122-story-gb-roads';
-import { parseQuery, matchesQuery } from './photos-filter.js?v=20261122-story-gb-roads';
-import { renderDial } from './photos-dial.js?v=20261122-story-gb-roads';
-import { initLoupe } from './photos-loupe.js?v=20261122-story-gb-roads';
+} from './photos-ui.js?v=20261206-fm3a-monograph';
+import { averageColor, distance } from './photos-color.js?v=20261206-fm3a-monograph';
+import { parseQuery, matchesQuery } from './photos-filter.js?v=20261206-fm3a-monograph';
+import { renderDial } from './photos-dial.js?v=20261206-fm3a-monograph';
+import { initLoupe } from './photos-loupe.js?v=20261206-fm3a-monograph';
 
 export async function initLighttable(photos, regions, site, open, onView, onRegion) {
   const root = byId('photoGrid'),
@@ -48,7 +48,7 @@ export async function initLighttable(photos, regions, site, open, onView, onRegi
       );
     }
     const number = pad(p.frame);
-    b.append(element('span', 'frameCode', '▸ ' + number + '　' + number + 'A'));
+    b.append(element('span', 'frameCode', p.film ? p.film.frameCode + ' · ' + p.film.stock : '▸ ' + number + '　' + number + 'A'));
     b.title = p.caption;
     return b;
   }
@@ -83,13 +83,17 @@ export async function initLighttable(photos, regions, site, open, onView, onRegi
       root.append(element('h3', 'timelineYear', year));
       for (const [story, roll] of groupBy(yearGroup, (p) => p.storyTitle)) {
         root.append(element('h4', 'timelineStory', story));
-        for (const [day, frames] of groupBy(
-          roll,
-          (p) => p.date || p.exif?.datetime?.slice(0, 10) || '日期未记录'
-        )) {
+        const byStock = roll.every(p => p.film?.stock && !p.exif?.datetime);
+        const groups = groupBy(roll, p => byStock ? p.film.stock : p.date || p.exif?.datetime?.slice(0,10) || '日期未记录');
+        for (const [label, frames] of groups) {
           const line = element('div', 'timelineDay'),
             track = element('div', 'timeTrack');
-          line.append(element('b', '', [day, frames[0].place].filter(Boolean).join(' · ')), track);
+          const title = element('b','',byStock ? label : [label, frames[0].place].filter(Boolean).join(' · '));
+          if (byStock) {
+            const places = [...new Set(frames.map(p => p.locality || p.place).filter(Boolean))];
+            title.append(element('small','', [frames.length+' 帧',places.join(' / ')].filter(Boolean).join(' · ')));
+          }
+          line.append(title,track);
           track.append(...frames.map((p) => photoButton(p, wrapOpen, 'gallery')));
           root.append(line);
         }
@@ -132,6 +136,7 @@ export async function initLighttable(photos, regions, site, open, onView, onRegi
     chip('全部 ' + photos.length, 'all', !keys.some((k) => state[k]), clear);
     for (const [key, val, label] of [
       ['kind', 'camera', '相机'],
+      ['kind', 'film', '胶片'],
       ['kind', 'aerial', '航拍'],
       ['orient', 'landscape', '横幅'],
       ['orient', 'portrait', '竖幅'],
@@ -210,7 +215,7 @@ export async function initLighttable(photos, regions, site, open, onView, onRegi
     if (view === 'contact') contact();
     if (view === 'masonry') root.append(...visible.map((p) => photoButton(p, wrapOpen, 'gallery')));
     if (view === 'timeline') timeline();
-    if (view === 'light') renderDial(root, visible, site, wrapOpen, dialState);
+    if (view === 'light') renderDial(root, visible, site, wrapOpen, dialState, () => choose('contact'));
     onView(view);
   }
   for (const query of ['(min-width:1600px)', '(max-width:959px)', '(max-width:560px)']) {

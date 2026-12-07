@@ -1,5 +1,5 @@
-import { byId } from './photos-ui.js?v=20261122-story-gb-roads';
-import { responsivePhotoUrl } from './photos-data.js?v=20261122-story-gb-roads';
+import { byId } from './photos-ui.js?v=20261206-fm3a-monograph';
+import { responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
 
 export function initLoupe(root, photos, enabled) {
   const glass = byId('loupe');
@@ -23,7 +23,7 @@ export function initLoupe(root, photos, enabled) {
     raf = 0;
     if (!current || glass.hidden) return;
     const img = current.querySelector('img');
-    const scale = Math.max(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
+    const scale = Math.min(rect.width / img.naturalWidth, rect.height / img.naturalHeight);
     const w = img.naturalWidth * scale,
       h = img.naturalHeight * scale,
       size = glass.clientWidth;
