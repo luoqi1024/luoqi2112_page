@@ -1,12 +1,12 @@
-import { assetUrl, normalizePhotoData } from './photos-data.js?v=20261206-fm3a-monograph';
-import { initPhotoAtlas } from './photos-atlas.js?v=20261206-fm3a-monograph';
-import { renderCurrentLight } from './photos-light.js?v=20261206-fm3a-monograph';
-import { initViewfinder, initFilm } from './photos-viewfinder.js?v=20261206-fm3a-monograph';
-import { initLighttable } from './photos-lighttable.js?v=20261206-fm3a-monograph';
-import { initDarkroom } from './photos-darkroom.js?v=20261206-fm3a-monograph';
-import { initSearch } from './photos-search.js?v=20261206-fm3a-monograph';
-import { byId, button, element, pad, thumbnail, reduced, deferSections } from './photos-ui.js?v=20261206-fm3a-monograph';
-import { averageColor, rgb } from './photos-color.js?v=20261206-fm3a-monograph';
+import { assetUrl, normalizePhotoData, responsivePhotoUrl } from './photos-data.js?v=20261219-stories-lighttable';
+import { initPhotoAtlas } from './photos-atlas.js?v=20261219-stories-lighttable';
+import { renderCurrentLight } from './photos-light.js?v=20261219-stories-lighttable';
+import { initViewfinder, initFilm } from './photos-viewfinder.js?v=20261219-stories-lighttable';
+import { initLighttable } from './photos-lighttable.js?v=20261219-stories-lighttable';
+import { initDarkroom } from './photos-darkroom.js?v=20261219-stories-lighttable';
+import { initSearch } from './photos-search.js?v=20261219-stories-lighttable';
+import { byId, button, element, pad, thumbnail, reduced, deferSections } from './photos-ui.js?v=20261219-stories-lighttable';
+import { averageColor, rgb } from './photos-color.js?v=20261219-stories-lighttable';
 
 function initSectionNav() {
   const nav = document.querySelector('.photoNav'),
@@ -108,6 +108,30 @@ function renderCabinet(rolls) {
   update();
 }
 
+function proofImage(photo, sizes, className = 'storyProof__img') {
+  const img = new Image();
+  img.className = className;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  if (photo.width && photo.height) {
+    img.width = photo.width;
+    img.height = photo.height;
+  }
+  img.alt = photo.caption || photo.id;
+  img.sizes = sizes;
+  const src640 = responsivePhotoUrl(photo.src, 640);
+  const src1280 = responsivePhotoUrl(photo.src, 1280);
+  const srcset = src640 === src1280 ? '' : `${src640} 640w, ${src1280} 1280w`;
+  if (!byId('stories').dataset.imagesReady) {
+    img.dataset.src = src640;
+    if (srcset) img.dataset.srcset = srcset;
+  } else {
+    if (srcset) img.srcset = srcset;
+    img.src = src640;
+  }
+  return img;
+}
+
 function renderRolls(stories, photos, regions) {
   const rolls = stories
     .map((story) => {
@@ -124,45 +148,102 @@ function renderRolls(stories, photos, regions) {
       return { story, frames, first, last, year, code, cover, places };
     })
     .sort((a, b) => Number(!!b.story.origin) - Number(!!a.story.origin) || (b.last || '').localeCompare(a.last || ''));
-  byId('storiesEyebrow').textContent = 'Rolls · ' + pad(rolls.length) + (rolls.length === 1 ? ' issue' : ' issues');
+
+  const issueLabel = pad(rolls.length) + (rolls.length === 1 ? ' ISSUE' : ' ISSUES');
+  byId('storiesEyebrow').textContent = 'DARKROOM LIGHT TABLE · 5000K DAYLIGHT';
+  const countEl = byId('storyLightboxCount');
+  if (countEl) countEl.textContent = pad(rolls.length) + ' COLLECTED ' + (rolls.length === 1 ? 'ISSUE' : 'ISSUES') + ' · CLICK ANY PROOF TO OPEN';
+  const years = rolls.map((r) => Number(r.year)).filter((n) => Number.isFinite(n));
+  const stampEl = byId('storyLightboxStamp');
+  if (stampEl && years.length) {
+    const minY = Math.min(...years), maxY = Math.max(...years);
+    stampEl.textContent = 'LUOQI ARCHIVE · ' + (minY === maxY ? minY : `${minY}—${maxY}`) + ' · ' + issueLabel;
+  }
+
   const grid = byId('storyGrid');
+  grid.replaceChildren();
   const featured = rolls.slice(0, 4);
   grid.dataset.count = String(featured.length);
-  for (const roll of featured) {
-    const { story, frames, first, last, code, cover, places } = roll;
-    const card = rollLink(story.origin ? 'rollCard rollCard--origin' : 'rollCard', roll),
-      can = element('div', 'rollCan'),
-      label = element('div', 'canLabel');
-    const name = story.name.replace(/^\d{4}\s*/, '');
-    label.append(
-      element('small', '', story.origin ? '35MM' : 'ROLL ' + code),
-      element('b', '', story.origin ? '尼康胶片' : name),
-      element('em', '', story.origin ? 'FM3A' : frames.length + ' EXP')
-    );
-    can.append(label);
-    const reel = element('div', 'rollReel'),
-      art = element('div', 'rollArt');
-    const shots = story.origin ? [1,5,11,18].map(n => frames.find(p => p.frame === n)).filter(Boolean) : [
-      ...new Set([cover, ...[0.15, 0.5, 0.85].map((f) => frames[Math.floor(frames.length * f)])])
-    ].filter(Boolean);
-    shots.forEach((p) => {
-      const cell = element('div');
-      cell.append(
-        thumbnail(p, 'stories'),
-        element('small', '', p.film ? p.film.frameCode + ' · ' + (story.filmRolls?.find(r => r.id === p.film.rollId)?.edgeCode || p.film.stock) : '▸ ' + p.frame + '　' + p.frame + 'A　LUOQI 2112')
+
+  const poses = [
+    { tilt: '-1.5deg', shift: '-4px', tapeTilt: '-2deg' },
+    { tilt: '1.2deg', shift: '8px', tapeTilt: '-2deg' },
+    { tilt: '-1.1deg', shift: '-6px', tapeTilt: '2.5deg' },
+    { tilt: '1.5deg', shift: '4px', tapeTilt: '-1.5deg' }
+  ];
+
+  featured.forEach((roll, idx) => {
+    const { story, frames, first, code, cover, places } = roll;
+    const pose = poses[idx % poses.length];
+
+    if (story.origin) {
+      const card = rollLink('storyCard storySlide', roll);
+      card.style.setProperty('--tilt', pose.tilt);
+      card.style.setProperty('--shift', pose.shift);
+
+      const notch = element('div', 'storySlide__notch');
+      notch.append(
+        element('span', '', 'ISSUE ' + code + ' · ORIGIN'),
+        element('span', '', '35MM · FM3A')
       );
-      reel.append(cell);
-    });
-    art.append(reel, can);
-    if (story.origin) art.append(element('span','rollOriginBadge','Issue 00 · Origin'));
-    const meta = element('div', 'rollCaption');
-    meta.append(
-      element('small', '', !places.length ? story.shelfMeta || story.meta : [first, last?.slice(5)].filter(Boolean).join(' — ') + '　' + places.join(' · ')),
-      element('b', '', story.origin ? '进入序卷 ↗' : '阅读故事 ↗')
+
+      const win = element('div', 'storySlide__window');
+      win.append(element('span', 'storySlide__mark', 'ORIGIN'));
+      if (cover) win.append(proofImage(cover, '(max-width:719px) 86vw, (max-width:1179px) 42vw, 24vw', 'storyProof__img storyProof__img--origin'));
+
+      const minis = element('div', 'storySlide__minis');
+      const miniFrames = [5, 18]
+        .map((n) => frames.find((p) => p.frame === n))
+        .filter(Boolean);
+      const picks = miniFrames.length >= 2 ? miniFrames : frames.filter((p) => p !== cover).slice(0, 2);
+      for (const p of picks) {
+        const slot = element('div', 'storySlide__mini');
+        slot.append(proofImage(p, '(max-width:719px) 42vw, 14vw'));
+        minis.append(slot);
+      }
+
+      const meta = element('div', 'storySlide__meta');
+      const titleText = story.id === 'fm3a-2023' ? '致尼康，与未出发的远方' : story.name;
+      const deckText = story.shelfMeta || story.meta || story.summary;
+      const foot = element('div', 'storySlide__foot');
+      foot.append(element('span', '', 'NIKON FM3A'), element('b', '', '翻阅序卷 ↗'));
+      meta.append(element('h3', '', titleText), element('p', '', deckText), foot);
+
+      card.append(notch, win, minis, meta);
+      grid.append(card);
+      return;
+    }
+
+    const card = rollLink('storyCard storyPrint', roll);
+    card.style.setProperty('--tilt', pose.tilt);
+    card.style.setProperty('--shift', pose.shift);
+    card.style.setProperty('--tape-tilt', pose.tapeTilt);
+
+    const tape = element('span', 'storyPrint__tape');
+    tape.setAttribute('aria-hidden', 'true');
+
+    const frame = element('div', 'storyPrint__frame');
+    frame.append(element('span', 'storyPrint__seal', 'ISSUE ' + code));
+    if (cover) frame.append(proofImage(cover, '(max-width:719px) 86vw, (max-width:1179px) 42vw, 22vw'));
+
+    const body = element('div', 'storyPrint__body');
+    const dateLabel = first ? first.slice(0, 7).replace('-', '.') : roll.year;
+    const regionLabel = places.join(' · ') || 'ARCHIVE';
+    const topRow = element('div', 'storyPrint__top');
+    topRow.append(element('span', '', dateLabel), element('span', '', regionLabel));
+
+    const foot = element('div', 'storyPrint__foot');
+    const stopCount = Array.isArray(story.route) && story.route.length ? ' · ' + story.route.length + ' STOPS' : '';
+    foot.append(
+      element('span', '', frames.length + ' FRAMES' + stopCount),
+      element('b', '', '阅读故事 ↗')
     );
-    card.append(art, meta);
+
+    body.append(topRow, element('h3', '', story.name), element('p', '', story.summary || story.meta), foot);
+    card.append(tape, frame, body);
     grid.append(card);
-  }
+  });
+
   renderCabinet(rolls.slice(4));
 }
 async function main() {
@@ -263,7 +344,7 @@ async function main() {
           intro.unobserve(entry.target);
         }
     });
-    document.querySelectorAll('.photoSection__heading,.rollCard').forEach((n) => intro.observe(n));
+    document.querySelectorAll('.photoSection__heading,.storyLightbox').forEach((n) => intro.observe(n));
   }
 }
 main().catch((error) => {

@@ -1,4 +1,4 @@
-import { responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
+import { responsivePhotoUrl } from './photos-data.js?v=20261219-stories-lighttable';
 
 export const byId = (id) => document.getElementById(id);
 export const pad = (n) => String(n).padStart(2, '0');

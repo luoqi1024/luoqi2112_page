@@ -623,36 +623,209 @@ kbd{font:10px var(--f-mono);border:1px solid #ffffff45;border-radius:3px;padding
 #filmNotice,#roomMessage{position:fixed;bottom:28px;right:24px;z-index:150;background:#111e;color:var(--af);font:11px var(--f-num);letter-spacing:.16em;border:1px solid var(--line);padding:10px}
 #filmNotice:empty,#roomMessage:empty{display:none}
 
-/* Each roll pairs a canister with a contact strip of its own photographs. */
-.photoSection--stories{padding:clamp(65px,8vw,116px) 0 0}
+/* Darkroom 5000K Light Table for photo stories */
+.photoSection--stories{padding:clamp(42px,5vw,68px) 0 0}
 .photoSection--gallery{padding:clamp(48px,6vw,90px) 0 110px}
-.storyGrid{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:20px}
-@media(min-width:960px){
-  .storyGrid[data-count="1"]{grid-template-columns:1fr}
-  .storyGrid[data-count="2"]{grid-template-columns:1.35fr 1fr}
-}
-.rollCard{--accent:#817869;min-width:0;overflow:hidden;display:block;background:linear-gradient(135deg,#202021,#141415 67%);border:1px solid var(--line);border-radius:7px}
-.rollCard:first-child{border-color:color-mix(in srgb,var(--safe) 55%,var(--line))}
-.rollArt{height:clamp(180px,19vw,290px);position:relative;overflow:hidden;isolation:isolate}
-.rollCan{position:absolute;top:12%;bottom:8%;left:6%;width:clamp(76px,7.1vw,110px);border-radius:12px;background:linear-gradient(90deg,#222,#505053 28%,#2d2d31 72%,#151516);
-  box-shadow:5px 9px 18px #0007;transition:transform .48s var(--ease-out);display:grid;align-items:center}
-.rollCan::before,.rollCan::after{content:"";position:absolute;left:-4%;right:-4%;height:9%;border-radius:5px;background:linear-gradient(90deg,#171718,#505053 30%,#222)}
-.rollCan::before{top:-2%}.rollCan::after{bottom:-2%}
-.canLabel{height:75%;padding:8% 14%;display:flex;align-items:start;flex-direction:column;justify-content:space-between;border-radius:3px;background:linear-gradient(90deg,#0005,transparent 38%,#0003),var(--accent);color:#fff}
-.canLabel small,.canLabel em,.rollReel small,.rollCaption small{font:10px var(--f-num);letter-spacing:.11em;font-variant-numeric:tabular-nums}
-.canLabel b{writing-mode:vertical-rl;font-weight:600;font-size:clamp(18px,1.6vw,26px);letter-spacing:.14em;line-height:1}
-.canLabel em{font-weight:bold}
-.rollReel,.filmRow{--holes:repeating-linear-gradient(90deg,var(--paper-2) 0 6px,transparent 6px 15px);
+.filmRow{--holes:repeating-linear-gradient(90deg,var(--paper-2) 0 6px,transparent 6px 15px);
   background:var(--holes) 7px 3px / 100% 4px no-repeat,var(--holes) 7px calc(100% - 3px) /100% 4px no-repeat,#101011}
-.rollReel{position:absolute;left:21%;top:26%;height:51%;display:flex;gap:5px;padding:10px 7px 8px;
-  transform:translateX(-20px);transition:transform .48s var(--ease-out);box-shadow:0 10px 26px #0008}
-.rollReel>div{height:100%;display:grid;grid-template-rows:minmax(0,1fr) 11px}
-.rollReel img{height:100%;width:clamp(95px,10vw,170px);object-fit:cover}
-.rollReel small,.frameCode,.rowCode{color:#e3ad72;font:9px var(--f-mono);white-space:nowrap}
-.rollCard:is(:hover,:focus-visible) .rollReel{transform:translateX(20px)}
-.rollCard:is(:hover,:focus-visible) .rollCan{transform:rotate(-2deg)}
-.rollCaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px clamp(10px,1.4vw,20px);border-top:1px solid var(--line);color:var(--mute)}
-.rollCaption b{white-space:nowrap;color:var(--paper);font:11px var(--f-sans)}
+.frameCode,.rowCode{color:#e3ad72;font:9px var(--f-mono);white-space:nowrap}
+
+.storyLightbox{
+  --lt-serif:"STSong","Songti SC","Noto Serif SC",Georgia,SimSun,serif;
+  --lt-seal:#b82a21;
+  position:relative;
+  padding:clamp(12px,1.5vw,18px) clamp(12px,1.5vw,18px) clamp(14px,1.7vw,20px);
+  border-radius:12px;
+  background:linear-gradient(180deg,#1d1d20 0%,#141416 100%);
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 34px 80px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.storyLightbox__bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;
+  padding:0 6px 12px;
+  font:500 10px/1.4 var(--f-mono);letter-spacing:.16em;color:#858077;
+}
+.storyLightbox__led{display:inline-flex;align-items:center;gap:8px;color:#c3bcb0}
+.storyLightbox__led i{
+  width:7px;height:7px;border-radius:50%;background:#ffbd59;flex-shrink:0;
+  box-shadow:0 0 10px rgba(255,189,89,.95);display:inline-block;
+}
+.storyLightbox__glass{
+  position:relative;border-radius:6px;overflow:hidden;
+  padding:clamp(28px,3.2vw,42px) clamp(16px,2.5vw,34px) clamp(24px,2.8vw,34px);
+  background:radial-gradient(ellipse at 50% 48%,#fbf8f1 0%,#f1ece0 62%,#e2dac9 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(60,48,32,.14),
+    inset 0 10px 28px rgba(45,35,20,.14),
+    0 0 60px rgba(248,238,215,.08);
+  color:#1c1915;
+}
+.storyLightbox__ruler{
+  position:absolute;left:24px;right:24px;height:10px;pointer-events:none;opacity:.38;
+  background-image:repeating-linear-gradient(90deg,#4b4337 0 1px,transparent 1px 12px);
+}
+.storyLightbox__ruler--top{top:10px}
+.storyLightbox__ruler--bot{bottom:10px}
+.storyLightbox__stamp{
+  position:absolute;right:26px;top:24px;pointer-events:none;
+  font:600 9.5px/1 var(--f-mono);letter-spacing:.18em;color:rgba(65,55,42,.42);
+}
+
+.storyGrid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1.08fr repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,26px);
+  align-items:center;margin-top:8px;
+}
+.storyGrid[data-count="1"]{grid-template-columns:minmax(0,360px);justify-content:center}
+.storyGrid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center}
+.storyGrid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.storyCard{
+  position:relative;display:block;min-width:0;text-decoration:none;
+  transform:rotate(var(--tilt,0deg)) translateY(var(--shift,0px));
+  transition:transform .38s var(--ease-out),box-shadow .38s var(--ease-out);
+  will-change:transform;
+}
+.storyCard:is(:hover,:focus-visible){
+  z-index:5;
+  transform:rotate(0deg) translateY(-10px) scale(1.015);
+}
+.storyCard:focus-visible{outline:2px solid var(--lt-seal);outline-offset:4px}
+
+.storyProof__img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 44%;
+  transform:scale(1.28);display:block;
+  transition:transform .52s var(--ease-out);
+}
+.storyProof__img--origin{object-position:54% 42%}
+.storyCard:is(:hover,:focus-visible) .storyProof__img{transform:scale(1.32)}
+
+/* Issue 00: Mounted 35mm matte-black archival slide folio */
+.storySlide{
+  background:#1c1b19;padding:15px 15px 17px;border-radius:4px;color:#efe9dc;
+  box-shadow:
+    0 2px 4px rgba(32,24,12,.22),
+    0 18px 34px rgba(32,24,12,.30),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+.storySlide:is(:hover,:focus-visible){
+  box-shadow:
+    0 6px 14px rgba(32,24,12,.24),
+    0 28px 50px rgba(32,24,12,.38),
+    inset 0 1px 0 rgba(255,255,255,.18);
+}
+.storySlide__notch{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;
+  font:600 9.5px/1.2 var(--f-mono);letter-spacing:.14em;color:#d6ad63;
+}
+.storySlide__window{
+  position:relative;aspect-ratio:4 / 3.2;border-radius:2px;overflow:hidden;
+  background:#0e0e0d;border:2px solid #0e0e0d;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6);
+}
+.storySlide__mark{
+  position:absolute;top:9px;right:9px;z-index:3;
+  border:1.5px solid #d13b2e;color:#f6e6dc;background:rgba(184,42,33,.84);
+  padding:2px 6px;font:700 9px/1.2 var(--f-mono);letter-spacing:.10em;border-radius:2px;
+}
+.storySlide__minis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.storySlide__mini{
+  height:44px;overflow:hidden;border-radius:2px;background:#121211;
+  border:1px solid rgba(255,255,255,.12);
+}
+.storySlide__mini .storyProof__img{object-position:50% 40%}
+.storySlide__meta{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+.storySlide__meta h3{
+  margin:0 0 4px;font:600 clamp(16px,1.25vw,18px)/1.28 var(--lt-serif);color:#faf5ea;
+}
+.storySlide__meta p{
+  margin:0 0 10px;font:400 11.5px/1.55 var(--lt-serif);color:#b5ae9f;
+}
+.storySlide__foot{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font:600 9.5px/1.2 var(--f-mono);letter-spacing:.08em;color:#d9b26a;
+}
+.storySlide__foot b{font:600 11px var(--f-sans);color:#f0cf8b;white-space:nowrap}
+
+/* Road-trip issues: Taped museum archival fiber prints */
+.storyPrint{
+  background:#fbf9f4;padding:12px 12px 15px;border-radius:2px;color:#191612;
+  border:1px solid rgba(40,32,20,.14);
+  box-shadow:0 1px 2px rgba(40,30,15,.16),0 16px 32px rgba(45,35,20,.20);
+}
+.storyPrint:is(:hover,:focus-visible){
+  box-shadow:0 6px 12px rgba(40,30,15,.18),0 26px 46px rgba(45,35,20,.28);
+}
+.storyPrint__tape{
+  position:absolute;top:-11px;left:50%;width:68px;height:20px;pointer-events:none;z-index:3;
+  transform:translateX(-50%) rotate(var(--tape-tilt,-2deg));
+  background:rgba(235,224,195,.72);
+  border-left:1px dashed rgba(120,102,72,.30);
+  border-right:1px dashed rgba(120,102,72,.30);
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+  transition:opacity .28s ease;
+}
+.storyPrint:is(:hover,:focus-visible) .storyPrint__tape{opacity:.42}
+.storyPrint__frame{
+  position:relative;aspect-ratio:4 / 3.45;overflow:hidden;background:#19191b;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.storyPrint__seal{
+  position:absolute;top:10px;left:10px;z-index:2;
+  background:var(--lt-seal);color:#fff;padding:3px 7px;
+  font:700 9px/1.2 var(--f-mono);letter-spacing:.12em;
+}
+.storyPrint__body{padding:12px 4px 0}
+.storyPrint__top{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;
+  font:600 9.5px/1.3 var(--f-mono);letter-spacing:.08em;color:#7c7264;
+}
+.storyPrint__body h3{
+  margin:0 0 6px;font:700 clamp(18px,1.4vw,20px)/1.22 var(--lt-serif);color:#191612;
+}
+.storyPrint__body p{
+  margin:0 0 11px;font:400 12px/1.58 var(--lt-serif);color:#5c5449;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  min-height:calc(12px * 1.58 * 2);
+}
+.storyPrint__foot{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding-top:9px;border-top:1px solid rgba(40,32,20,.12);
+  font:600 9.5px/1.2 var(--f-mono);letter-spacing:.06em;color:#5b5246;
+}
+.storyPrint__foot b{color:var(--lt-seal);font:600 11.5px var(--f-sans);white-space:nowrap}
+
+.storyLightbox__foot{
+  position:relative;z-index:2;margin-top:24px;padding:0 4px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px;
+  font:500 10px/1.4 var(--f-mono);letter-spacing:.12em;color:rgba(55,46,34,.62);
+}
+.storyLightbox__foot b{color:#1d1914}
+
+@media(min-width:720px) and (max-width:1179px){
+  .storyGrid,.storyGrid[data-count="3"],.storyGrid[data-count="4"]{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px;
+  }
+  .storyCard{transform:rotate(calc(var(--tilt,0deg) * .55))}
+}
+@media(max-width:719px){
+  .storyLightbox{padding:10px 10px 12px;border-radius:10px}
+  .storyLightbox__bar{font-size:8.5px;letter-spacing:.07em;padding:0 4px 9px}
+  .storyLightbox__bar > span:last-child{display:none}
+  .storyLightbox__glass{padding:38px 14px 22px}
+  .storyLightbox__stamp{right:14px;top:24px;font-size:8.5px;letter-spacing:.12em}
+  .storyGrid,.storyGrid[data-count="2"],.storyGrid[data-count="3"],.storyGrid[data-count="4"]{
+    grid-template-columns:1fr;gap:28px;margin-top:8px;
+  }
+  .storyCard{transform:none}
+  .storyCard:is(:hover,:focus-visible){transform:translateY(-3px)}
+  .storyLightbox__foot{margin-top:18px;font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .storyCard,.storyProof__img,.storyPrint__tape{transition:none}
+  .storyCard:is(:hover,:focus-visible){transform:rotate(var(--tilt,0deg)) translateY(var(--shift,0px))}
+  .storyCard:is(:hover,:focus-visible) .storyProof__img{transform:scale(1.28)}
+}
 
 .rollCabinet{margin-top:24px;background:#121213;border:1px solid var(--line);border-radius:7px}
 .rollCabinet__hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px 20px}
@@ -821,11 +994,6 @@ body:has(dialog[open]){overflow:hidden}
   .heroHints{display:none}
 }
 @media(max-width:959px){
-  .storyGrid{grid-template-columns:1fr}
-  .rollArt{height:210px}
-  .rollReel{left:16%;right:0;overflow-x:auto;scrollbar-width:none;transform:none}
-  .rollCard:is(:hover,:focus-visible) .rollReel{transform:none}
-  .rollReel img{width:130px}.rollCan{left:4%}
   .view-masonry{columns:2}.roomHeader{align-items:start}
   .roomMain,.withoutInfo .roomMain{display:block}
   .roomStage{position:absolute;inset:0 0 100px}
@@ -859,7 +1027,6 @@ body:has(dialog[open]){overflow:hidden}
   #afGrid{gap:7px;grid-template-columns:repeat(7,22px)}
   .exposure{right:6vw}.exposure i{height:90px}
   .view-masonry{columns:1}.stripFrame img{height:clamp(80px,25vw,130px)}
-  .rollReel{left:22%}.rollArt{height:186px}.rollCan{width:71px}
   .tableTools :is(button,select){font-size:11px;padding:6px 9px}
   .timelineDay{grid-template-columns:1fr;gap:5px}
   .lightDial{display:block}.dialMatches{max-height:155px;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 14px}.dialMatches img{width:84px;height:64px}
@@ -875,7 +1042,6 @@ body:has(dialog[open]){overflow:hidden}
   #shutter{background:#090909;animation:blackIn .06s linear both!important}
   #shutter.opening{animation:blackOut .06s linear both!important}
   #shutter svg{display:none}
-  .rollCard:is(:hover,:focus-visible) :is(.rollCan,.rollReel){transform:none}
 }
 @keyframes blackIn{from{opacity:0}}
 @keyframes blackOut{to{opacity:0}}
@@ -887,19 +1053,6 @@ main :is(button,select,[role=slider]){scroll-margin-block:calc(var(--nav-height)
   #heroNumbers b{animation:none}
   .photoAtlas__mapPanel,.photoAtlas__regionPanel,.photoAtlas__inset{transition:none}
 }
-.rollCard--origin:first-child{border-color:#bd924f;box-shadow:0 3px 18px #a6752a24}
-.rollCard--origin .canLabel{color:#241a0e}
-.rollOriginBadge{position:absolute;top:9px;right:10px;color:#e6bd76;font:600 10px/1.4 var(--f-mono);letter-spacing:.09em;text-transform:uppercase}
-.rollCard--origin .rollArt{--can-width:clamp(64px,20%,100px)}
-.rollCard--origin .rollCan{left:4%;width:var(--can-width)}
-.rollCard--origin .rollReel{left:calc(5% + var(--can-width));right:2%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;bottom:23%;gap:3px;padding-inline:4px;overflow:visible}
-.rollCard--origin .rollReel>div{min-width:0;grid-template-rows:minmax(0,1fr) auto}
-.rollCard--origin .rollReel img{width:100%;min-height:0}
-.rollCard--origin .rollReel small{white-space:normal;letter-spacing:0;font-size:8px;line-height:1.3}
-.rollCard.rollCard--origin .rollReel{transform:none}
 .dialMatches.dialFilmNote{display:block;max-height:none;color:var(--paper)}
 .dialFilmNote p{margin:0 0 12px;line-height:1.65}
 .dialMatches.dialFilmNote button{padding:7px 10px;border:1px solid var(--line);border-radius:3px;color:var(--paper);cursor:pointer}
-@media(min-width:1180px){.storyGrid[data-count="4"]{grid-template-columns:1.38fr repeat(3,minmax(0,1fr))}}
-@media(min-width:720px) and (max-width:1179px){.storyGrid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:719px){.storyGrid[data-count="4"]{grid-template-columns:1fr}}

@@ -1,4 +1,4 @@
-import { incCounter, readJson } from './storage.js?v=20261206-fm3a-monograph';
+import { incCounter, readJson } from './storage.js?v=20261219-stories-lighttable';
 
 const CLICK_MAP_KEY = 'bookmark:clicks';
 

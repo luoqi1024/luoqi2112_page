@@ -1,6 +1,6 @@
-import { createSvgElement, createAtlasProjection, atlasGeometryPath } from './photos-atlas.js?v=20261206-fm3a-monograph';
-import { normalizePhotoData, responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
-import { element, button, pad, reduced } from './photos-ui.js?v=20261206-fm3a-monograph';
+import { createSvgElement, createAtlasProjection, atlasGeometryPath } from './photos-atlas.js?v=20261219-stories-lighttable';
+import { normalizePhotoData, responsivePhotoUrl } from './photos-data.js?v=20261219-stories-lighttable';
+import { element, button, pad, reduced } from './photos-ui.js?v=20261219-stories-lighttable';
 
 const siteRoot = new URL('../', import.meta.url);
 const siteUrl = (path) => new URL(path, siteRoot).href;

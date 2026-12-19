@@ -1,5 +1,5 @@
-import { flattenCategories } from './bookmarks.js?v=20261206-fm3a-monograph';
-import { loadTodos, splitTodos, toggleDone } from './todo.js?v=20261206-fm3a-monograph';
+import { flattenCategories } from './bookmarks.js?v=20261219-stories-lighttable';
+import { loadTodos, splitTodos, toggleDone } from './todo.js?v=20261219-stories-lighttable';
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);

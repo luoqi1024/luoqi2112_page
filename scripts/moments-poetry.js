@@ -1,4 +1,4 @@
-import { isRealEntry } from "./moments-shared.js?v=20261206-fm3a-monograph";
+import { isRealEntry } from "./moments-shared.js?v=20261219-stories-lighttable";
 
 const DATA_URL = "../../data/moments-poetry.json";
 const POEM_PARAM = "poem";

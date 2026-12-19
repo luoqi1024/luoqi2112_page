@@ -1,6 +1,6 @@
-import { assetUrl } from './photos-data.js?v=20261206-fm3a-monograph';
-import { byId, element, ensureOrientations, thumbnail } from './photos-ui.js?v=20261206-fm3a-monograph';
-import { parseQuery, matchesQuery } from './photos-filter.js?v=20261206-fm3a-monograph';
+import { assetUrl } from './photos-data.js?v=20261219-stories-lighttable';
+import { byId, element, ensureOrientations, thumbnail } from './photos-ui.js?v=20261219-stories-lighttable';
+import { parseQuery, matchesQuery } from './photos-filter.js?v=20261219-stories-lighttable';
 
 export function initSearch({ photos, stories, regions, openPhoto, selectRegion, table, hero, film }) {
   const dialog = byId('photoSearch'),

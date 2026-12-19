@@ -1,4 +1,4 @@
-import { isRealEntry } from "./moments-shared.js?v=20261206-fm3a-monograph";
+import { isRealEntry } from "./moments-shared.js?v=20261219-stories-lighttable";
 
 const DATA_URL = "../../data/moments-fragments.json";
 const FRAGMENT_PARAM = "fragment";

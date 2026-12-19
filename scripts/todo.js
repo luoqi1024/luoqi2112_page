@@ -1,4 +1,4 @@
-import { clampList, newId, readJson, writeJson } from './storage.js?v=20261206-fm3a-monograph';
+import { clampList, newId, readJson, writeJson } from './storage.js?v=20261219-stories-lighttable';
 
 const KEY = 'todos:v2';
 

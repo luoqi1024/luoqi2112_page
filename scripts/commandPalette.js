@@ -1,6 +1,6 @@
-import { flattenCategories, trackBookmarkClick } from './bookmarks.js?v=20261206-fm3a-monograph';
-import { highlightHtml, performSiteSearch } from './siteSearch.js?v=20261206-fm3a-monograph';
-import { readJson } from './storage.js?v=20261206-fm3a-monograph';
+import { flattenCategories, trackBookmarkClick } from './bookmarks.js?v=20261219-stories-lighttable';
+import { highlightHtml, performSiteSearch } from './siteSearch.js?v=20261219-stories-lighttable';
+import { readJson } from './storage.js?v=20261219-stories-lighttable';
 
 function score(title, detail, query) {
   if (!query) return 1;

@@ -1,4 +1,4 @@
-import { lightAt, sunTimes } from './photos-light.js?v=20261206-fm3a-monograph';
+import { lightAt, sunTimes } from './photos-light.js?v=20261219-stories-lighttable';
 
 function photoId(src) {
   const file =

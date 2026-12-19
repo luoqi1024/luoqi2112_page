@@ -1,4 +1,4 @@
-import { isRealEntry, resolveAssetUrl, showField } from "./moments-shared.js?v=20261206-fm3a-monograph";
+import { isRealEntry, resolveAssetUrl, showField } from "./moments-shared.js?v=20261219-stories-lighttable";
 
 const DATA_URL = "../../data/moments-records.json";
 const RECORD_PARAM = "record";

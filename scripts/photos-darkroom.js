@@ -1,5 +1,5 @@
-import { assetUrl, responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
-import { analyze, rgb } from './photos-color.js?v=20261206-fm3a-monograph';
+import { assetUrl, responsivePhotoUrl } from './photos-data.js?v=20261219-stories-lighttable';
+import { analyze, rgb } from './photos-color.js?v=20261219-stories-lighttable';
 import {
   byId,
   button,
@@ -10,7 +10,7 @@ import {
   save,
   saved,
   setQuery
-} from './photos-ui.js?v=20261206-fm3a-monograph';
+} from './photos-ui.js?v=20261219-stories-lighttable';
 
 const guides = ['关闭', '三分法', '黄金螺旋', '对角线'];
 function composition(mode) {

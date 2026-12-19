@@ -9,11 +9,11 @@ import {
   save,
   saved,
   setQuery
-} from './photos-ui.js?v=20261206-fm3a-monograph';
-import { averageColor, distance } from './photos-color.js?v=20261206-fm3a-monograph';
-import { parseQuery, matchesQuery } from './photos-filter.js?v=20261206-fm3a-monograph';
-import { renderDial } from './photos-dial.js?v=20261206-fm3a-monograph';
-import { initLoupe } from './photos-loupe.js?v=20261206-fm3a-monograph';
+} from './photos-ui.js?v=20261219-stories-lighttable';
+import { averageColor, distance } from './photos-color.js?v=20261219-stories-lighttable';
+import { parseQuery, matchesQuery } from './photos-filter.js?v=20261219-stories-lighttable';
+import { renderDial } from './photos-dial.js?v=20261219-stories-lighttable';
+import { initLoupe } from './photos-loupe.js?v=20261219-stories-lighttable';
 
 export async function initLighttable(photos, regions, site, open, onView, onRegion) {
   const root = byId('photoGrid'),

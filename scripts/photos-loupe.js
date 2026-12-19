@@ -1,5 +1,5 @@
-import { byId } from './photos-ui.js?v=20261206-fm3a-monograph';
-import { responsivePhotoUrl } from './photos-data.js?v=20261206-fm3a-monograph';
+import { byId } from './photos-ui.js?v=20261219-stories-lighttable';
+import { responsivePhotoUrl } from './photos-data.js?v=20261219-stories-lighttable';
 
 export function initLoupe(root, photos, enabled) {
   const glass = byId('loupe');
